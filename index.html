@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DentistFind – Find the right dentist. Book in minutes.</title>
+<meta name="description" content="Find the right dentist and book in minutes.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #2a9d96;
+    --teal-deep: #23857f;
+    --ink: #101a24;
+    --ink-soft: #3d4a57;
+    --mint: #e4f3f1;
+    --error: #ffc1b6;
+    --field-h: 4rem;
+    --col: min(30rem, 100%);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #fff;
+    background: #0a1a2b;
+  }
+
+  /* Background photo + dark wash */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      linear-gradient(rgba(4, 10, 18, .42), rgba(4, 10, 18, .58)),
+      url("background.jpg") 40% center / cover no-repeat;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  /* Logo */
+  .brand {
+    padding: clamp(1rem, 2.6vw, 2.4rem) clamp(1.2rem, 4vw, 4rem) 0;
+  }
+  .brand img {
+    display: block;
+    width: clamp(170px, 22vw, 320px);
+    height: auto;
+  }
+
+  /* Main */
+  main {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+  }
+  .stage { width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+  .welcome {
+    margin: 0 0 1rem;
+    font-size: clamp(.95rem, 1.2vw, 1.15rem);
+    font-weight: 500;
+  }
+
+  h1 {
+    margin: 0 0 clamp(1.6rem, 3.4vw, 2.6rem);
+    font-size: clamp(2.15rem, 4.6vw, 4.6rem);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+
+  form { width: var(--col); display: flex; flex-direction: column; align-items: stretch; }
+
+  .step { display: flex; flex-direction: column; gap: .9rem; }
+  .step.enter, .done.enter { animation: rise .28s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Pill fields */
+  .field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--field-h);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 999px;
+    transition: box-shadow .15s;
+  }
+  .field:focus-within { box-shadow: 0 0 0 4px rgba(42, 157, 150, .65); }
+
+  .field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+    font-weight: 500;
+    padding: 0 .5rem 0 1.7rem;
+    text-overflow: ellipsis;
+  }
+  .field.has-icon input { padding-left: .6rem; }
+  .field input::placeholder { color: var(--ink-soft); opacity: 1; }
+  .field input[readonly] { cursor: pointer; }
+
+  .field .lead {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    padding-left: 1rem;
+    color: var(--ink-soft);
+  }
+  .field .chev {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 0 999px 999px 0;
+  }
+  .field .chev svg { transition: transform .15s; }
+  .field.is-open .chev svg { transform: rotate(180deg); }
+
+  /* Dropdown list */
+  .field ul {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + .5rem);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: .4rem;
+    list-style: none;
+    max-height: 16rem;
+    overflow-y: auto;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 1.4rem;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .4);
+    text-align: left;
+    overscroll-behavior: contain;
+  }
+  .field li {
+    padding: .7rem 1rem;
+    border-radius: .9rem;
+    font-size: 1.02rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .field li[aria-selected="true"] { font-weight: 700; }
+  .field li.active { background: var(--mint); }
+
+  .notes {
+    display: block;
+    width: 100%;
+    min-height: 7.5rem;
+    padding: 1.1rem 1.7rem;
+    border: 0;
+    outline: 0;
+    resize: vertical;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 1.6rem;
+    font: inherit;
+    font-size: clamp(1rem, 1.25vw, 1.15rem);
+    font-weight: 500;
+    line-height: 1.45;
+    transition: box-shadow .15s;
+  }
+  .notes::placeholder { color: var(--ink-soft); opacity: 1; }
+  .notes:focus { box-shadow: 0 0 0 4px rgba(42, 157, 150, .65); }
+
+  .error {
+    margin: .7rem 0 0;
+    min-height: 1.3em;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--error);
+  }
+
+  .terms {
+    margin: 1.1rem 0 1.1rem;
+    font-size: .88rem;
+    line-height: 1.4;
+  }
+  .terms a, .links a { color: inherit; text-decoration: none; }
+  .terms a:hover, .links a:hover { text-decoration: underline; }
+
+  .btn {
+    height: var(--field-h);
+    width: 100%;
+    border: 0;
+    border-radius: 999px;
+    background: var(--teal);
+    color: #fff;
+    font: inherit;
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .btn:hover { background: var(--teal-deep); }
+  .btn:active { transform: scale(.985); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* Thank-you screen */
+  .done { display: flex; flex-direction: column; align-items: center; width: var(--col); }
+  .done .badge {
+    width: clamp(110px, 14vw, 190px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--teal);
+    display: grid;
+    place-items: center;
+    margin-bottom: clamp(1.2rem, 2.6vw, 2rem);
+  }
+  .done .badge svg { width: 52%; height: auto; }
+  .done h1 { margin-bottom: 1.1rem; }
+  .done p {
+    margin: 0 0 1.8rem;
+    max-width: 38rem;
+    font-size: clamp(.98rem, 1.2vw, 1.12rem);
+    line-height: 1.45;
+    font-weight: 500;
+  }
+  .done .btn { max-width: 30rem; }
+
+  /* Footer */
+  footer { padding: 1rem 1.25rem 1.6rem; }
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .35rem 0;
+    font-size: clamp(.82rem, 1.05vw, 1rem);
+    font-weight: 500;
+  }
+  .links li + li::before { content: "•"; margin: 0 .55rem; opacity: .85; }
+
+  a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 3px; }
+
+  @media (max-width: 480px) {
+    :root { --field-h: 3.6rem; }
+    .brand img { width: 160px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step.enter, .done.enter { animation: none; }
+    .btn, .field, .notes, .field .chev svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="brand">
+    <a href="./" aria-label="DentistFind home"><img src="logo.png" alt="DentistFind"></a>
+  </header>
+
+  <main>
+    <div class="stage">
+
+      <!-- Request flow -->
+      <section id="flow" aria-live="polite">
+        <p class="welcome">Welcome to DentistFind</p>
+        <h1>Find the right dentist.<br>Book in minutes.</h1>
+
+        <form id="form" novalidate>
+
+          <!-- 1. Country -->
+          <div class="step" data-step="0">
+            <div class="field combo" id="country-field">
+              <input type="text" id="country" placeholder="Detecting country…" autocomplete="off" aria-label="Country" spellcheck="false">
+              <button type="button" class="chev" tabindex="-1" aria-label="Show countries"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+              <ul role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <!-- 2. City -->
+          <div class="step" data-step="1" hidden>
+            <div class="field combo has-icon" id="city-field">
+              <span class="lead" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
+              <input type="text" id="city" placeholder="City · e.g. Toronto" autocomplete="off" aria-label="City">
+              <button type="button" class="chev" tabindex="-1" aria-label="Show cities"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+              <ul role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <!-- 3. Service -->
+          <div class="step" data-step="2" hidden>
+            <div class="field combo" id="service-field">
+              <input type="text" id="service" placeholder="Service needed" autocomplete="off" aria-label="Service needed" readonly inputmode="none">
+              <button type="button" class="chev" tabindex="-1" aria-label="Show services"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+              <ul role="listbox" hidden></ul>
+            </div>
+            <div class="field" id="other-field" hidden>
+              <input type="text" id="service-other" placeholder="Please specify the service you need" maxlength="120" autocomplete="off" aria-label="Other service – please specify">
+            </div>
+            <textarea class="notes" id="notes" rows="4" maxlength="1000" placeholder="Anything else you'd like to add? (optional)" aria-label="Additional information (optional)"></textarea>
+          </div>
+
+          <!-- 4. Name + email -->
+          <div class="step" data-step="3" hidden>
+            <div class="field"><input type="text" id="fullname" placeholder="Full name" autocomplete="name" aria-label="Full name"></div>
+            <div class="field"><input type="email" id="email" placeholder="Email address" autocomplete="email" inputmode="email" aria-label="Email address"></div>
+          </div>
+
+          <p class="error" id="error" role="alert" hidden></p>
+
+          <p class="terms">By proceeding, you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</p>
+
+          <button type="submit" class="btn" id="proceed">Proceed →</button>
+        </form>
+      </section>
+
+      <!-- 5. Done -->
+      <section class="done" id="done" hidden>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+        </div>
+        <h1 id="done-title" tabindex="-1">Thank you!</h1>
+        <p>Your information has been accepted. We have sent your request to dentists in your area. You will get an email shortly with your booking details.</p>
+        <button type="button" class="btn" id="done-btn">Done</button>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <ul class="links">
+      <li><a href="#">About</a></li>
+      <li><a href="#">Contact Us</a></li>
+      <li><a href="#">Register as a Dentist</a></li>
+      <li><a href="#">Terms of Use</a></li>
+      <li><a href="#">Privacy Policy</a></li>
+    </ul>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------------
+     Data
+  --------------------------------------------------------------- */
+
+  var REGION_CODES = ("AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR IO VG BN BG BF BI KH CM CA CV KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF KP MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK BL SH KN LC MF PM VC SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY VI UZ VU VA VE VN WF EH YE ZM ZW").split(" ");
+
+  var FALLBACK_NAMES = { XK: "Kosovo" };
+
+  function buildCountries() {
+    var names = null;
+    try { names = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
+    var list = [];
+    REGION_CODES.forEach(function (code) {
+      var name = FALLBACK_NAMES[code] || (names ? names.of(code) : code);
+      if (!name || name === code) return;
+      list.push({ value: code, label: name });
+    });
+    list.sort(function (a, b) { return a.label.localeCompare(b.label, "en"); });
+    return list;
+  }
+
+  var CITIES = {
+    CA: ["Toronto", "Montreal", "Vancouver", "Calgary", "Edmonton", "Ottawa", "Mississauga", "Winnipeg", "Quebec City", "Hamilton", "Brampton", "Surrey", "Halifax", "London", "Markham", "Vaughan", "Kitchener", "Victoria", "Saskatoon", "Regina", "St. John's", "Oakville", "Burnaby", "Richmond Hill", "Windsor"],
+    US: ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Jose", "Austin", "Jacksonville", "Fort Worth", "Columbus", "Charlotte", "San Francisco", "Indianapolis", "Seattle", "Denver", "Washington, D.C.", "Boston", "Nashville", "Detroit", "Portland", "Las Vegas", "Miami", "Atlanta", "Minneapolis", "Orlando", "Tampa"],
+    GB: ["London", "Birmingham", "Manchester", "Glasgow", "Liverpool", "Leeds", "Sheffield", "Edinburgh", "Bristol", "Cardiff", "Belfast", "Leicester", "Nottingham", "Newcastle", "Southampton"],
+    AU: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast", "Canberra", "Newcastle", "Hobart", "Darwin"],
+    NZ: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin", "Tauranga"],
+    IE: ["Dublin", "Cork", "Galway", "Limerick", "Waterford"],
+    IN: ["Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Surat", "Lucknow", "Chandigarh", "Kochi"],
+    PK: ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Peshawar", "Multan", "Quetta"],
+    BD: ["Dhaka", "Chattogram", "Khulna", "Sylhet", "Rajshahi"],
+    LK: ["Colombo", "Kandy", "Galle", "Jaffna"],
+    NP: ["Kathmandu", "Pokhara", "Lalitpur"],
+    NG: ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Benin City", "Enugu", "Kaduna"],
+    GH: ["Accra", "Kumasi", "Tamale", "Takoradi"],
+    KE: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"],
+    ZA: ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Port Elizabeth", "Bloemfontein"],
+    EG: ["Cairo", "Alexandria", "Giza", "Sharm El Sheikh"],
+    MA: ["Casablanca", "Rabat", "Marrakesh", "Fes", "Tangier"],
+    AE: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"],
+    SA: ["Riyadh", "Jeddah", "Mecca", "Medina", "Dammam"],
+    QA: ["Doha", "Al Rayyan"],
+    KW: ["Kuwait City"],
+    IL: ["Tel Aviv", "Jerusalem", "Haifa"],
+    TR: ["Istanbul", "Ankara", "Izmir", "Antalya", "Bursa"],
+    PH: ["Manila", "Quezon City", "Cebu City", "Davao City", "Makati"],
+    SG: ["Singapore"],
+    MY: ["Kuala Lumpur", "George Town", "Johor Bahru", "Ipoh", "Kota Kinabalu"],
+    ID: ["Jakarta", "Surabaya", "Bandung", "Medan", "Bali (Denpasar)"],
+    TH: ["Bangkok", "Chiang Mai", "Phuket", "Pattaya"],
+    VN: ["Ho Chi Minh City", "Hanoi", "Da Nang"],
+    JP: ["Tokyo", "Osaka", "Yokohama", "Nagoya", "Sapporo", "Fukuoka", "Kyoto"],
+    KR: ["Seoul", "Busan", "Incheon", "Daegu"],
+    CN: ["Shanghai", "Beijing", "Shenzhen", "Guangzhou", "Chengdu", "Hangzhou"],
+    HK: ["Hong Kong"],
+    TW: ["Taipei", "Kaohsiung", "Taichung"],
+    DE: ["Berlin", "Munich", "Hamburg", "Frankfurt", "Cologne", "Stuttgart", "Düsseldorf", "Leipzig"],
+    FR: ["Paris", "Marseille", "Lyon", "Toulouse", "Nice", "Nantes", "Bordeaux", "Lille"],
+    ES: ["Madrid", "Barcelona", "Valencia", "Seville", "Málaga", "Bilbao"],
+    PT: ["Lisbon", "Porto", "Faro", "Braga"],
+    IT: ["Rome", "Milan", "Naples", "Turin", "Florence", "Bologna", "Venice"],
+    NL: ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven"],
+    BE: ["Brussels", "Antwerp", "Ghent", "Liège"],
+    CH: ["Zurich", "Geneva", "Basel", "Bern", "Lausanne"],
+    AT: ["Vienna", "Graz", "Salzburg", "Innsbruck"],
+    SE: ["Stockholm", "Gothenburg", "Malmö"],
+    NO: ["Oslo", "Bergen", "Trondheim"],
+    DK: ["Copenhagen", "Aarhus", "Odense"],
+    FI: ["Helsinki", "Espoo", "Tampere"],
+    PL: ["Warsaw", "Kraków", "Wrocław", "Gdańsk", "Poznań"],
+    CZ: ["Prague", "Brno", "Ostrava"],
+    GR: ["Athens", "Thessaloniki", "Heraklion"],
+    RO: ["Bucharest", "Cluj-Napoca", "Timișoara"],
+    HU: ["Budapest", "Debrecen"],
+    UA: ["Kyiv", "Lviv", "Odesa", "Kharkiv"],
+    RU: ["Moscow", "Saint Petersburg", "Novosibirsk"],
+    BR: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Belo Horizonte", "Curitiba", "Porto Alegre"],
+    MX: ["Mexico City", "Guadalajara", "Monterrey", "Puebla", "Tijuana", "Cancún"],
+    AR: ["Buenos Aires", "Córdoba", "Rosario", "Mendoza"],
+    CO: ["Bogotá", "Medellín", "Cali", "Barranquilla"],
+    CL: ["Santiago", "Valparaíso", "Concepción"],
+    PE: ["Lima", "Arequipa", "Cusco"],
+    JM: ["Kingston", "Montego Bay"],
+    TT: ["Port of Spain", "San Fernando"]
+  };
+
+  var SERVICES = [
+    "Bone grafting",
+    "Bridges",
+    "Bruxism (teeth grinding) treatment",
+    "Cavity fillings",
+    "Children's dentistry",
+    "Clear aligners",
+    "Cosmetic dentistry",
+    "Crowns and caps",
+    "Dental bonding",
+    "Dental cleaning",
+    "Dental implants",
+    "Dental sealants",
+    "Dental X-rays",
+    "Denture repair",
+    "Dentures and partials",
+    "Emergency dental care",
+    "Fluoride treatment",
+    "Full mouth reconstruction",
+    "Gum contouring",
+    "Gum disease treatment",
+    "Gum grafting",
+    "Inlays and onlays",
+    "Jaw pain (TMJ) treatment",
+    "Mouthguards and night guards",
+    "Not sure – general consultation",
+    "Oral cancer screening",
+    "Oral surgery",
+    "Orthodontics and braces",
+    "Periodontal maintenance",
+    "Retainers",
+    "Root canal treatment",
+    "Routine check-up and exam",
+    "Scaling and root planing",
+    "Sedation dentistry",
+    "Sleep apnea oral appliances",
+    "Smile makeover",
+    "Teeth whitening",
+    "Tooth extraction",
+    "Tooth-colored fillings",
+    "Toothache relief",
+    "Veneers",
+    "Wisdom teeth removal"
+  ].sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); })
+   .map(function (s) { return { value: s, label: s }; })
+   .concat([{ value: "Other", label: "Other" }]);
+
+  var COUNTRIES = buildCountries();
+
+  /* ---------------------------------------------------------------
+     Helpers
+  --------------------------------------------------------------- */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------------------------------------------------------------
+     Combo box (searchable dropdown)
+     cfg: { options: array|fn, readonly, allowCustom, onChange }
+  --------------------------------------------------------------- */
+
+  var comboCount = 0;
+
+  function Combo(root, cfg) {
+    var input = $("input", root);
+    var list = $("ul", root);
+    var chev = $(".chev", root);
+    var uid = "combo" + (++comboCount);
+
+    var selected = null;     // chosen option object
+    var display = "";        // text shown for the chosen option
+    var dirty = false;       // user has typed since opening
+    var filtered = [];
+    var active = -1;
+    var isOpen = false;
+
+    list.id = uid + "-list";
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", cfg.readonly ? "none" : "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", list.id);
+
+    function opts() {
+      var o = typeof cfg.options === "function" ? cfg.options() : cfg.options;
+      return o || [];
+    }
+
+    function render() {
+      var all = opts();
+      var q = (dirty && !cfg.readonly) ? input.value.trim().toLowerCase() : "";
+      if (q) {
+        var starts = [], contains = [];
+        all.forEach(function (o) {
+          var l = o.label.toLowerCase();
+          if (l.indexOf(q) === 0) starts.push(o);
+          else if (l.indexOf(q) > -1) contains.push(o);
+        });
+        filtered = starts.concat(contains);
+      } else {
+        filtered = all;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach(function (o, i) {
+        var li = document.createElement("li");
+        li.id = uid + "-opt" + i;
+        li.setAttribute("role", "option");
+        li.textContent = o.label;
+        if (selected && selected.value === o.value) li.setAttribute("aria-selected", "true");
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); choose(o); });
+        list.appendChild(li);
+      });
+
+      var idx = -1;
+      if (!q && selected) {
+        idx = filtered.findIndex(function (o) { return o.value === selected.value; });
+      } else if (q && !cfg.allowCustom) {
+        idx = filtered.length ? 0 : -1;
+      }
+      setActive(idx, true);
+    }
+
+    function setActive(i, centre) {
+      active = i;
+      $$("li", list).forEach(function (li, n) { li.classList.toggle("active", n === i); });
+      var el = list.children[i];
+      if (el) {
+        input.setAttribute("aria-activedescendant", el.id);
+        if (centre) list.scrollTop = Math.max(0, el.offsetTop - list.clientHeight / 2 + el.offsetHeight / 2);
+        else el.scrollIntoView({ block: "nearest" });
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function open() {
+      render();
+      if (!filtered.length) { close(); return; }
+      isOpen = true;
+      list.hidden = false;
+      root.classList.add("is-open");
+      input.setAttribute("aria-expanded", "true");
+      setActive(active, true);
+    }
+
+    function close() {
+      isOpen = false;
+      list.hidden = true;
+      root.classList.remove("is-open");
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      dirty = false;
+    }
+
+    function choose(o, shownText) {
+      selected = o;
+      display = shownText || o.label;
+      input.value = display;
+      close();
+      if (cfg.onChange) cfg.onChange(o);
+    }
+
+    // Reconcile whatever was typed with the options
+    function commit() {
+      var text = input.value.trim();
+      if (cfg.allowCustom) {
+        selected = text ? { value: text, label: text } : null;
+        display = text;
+        return;
+      }
+      if (selected && text.toLowerCase() === display.toLowerCase()) return;
+      var match = opts().find(function (o) { return o.label.toLowerCase() === text.toLowerCase(); });
+      if (match) { choose(match); return; }
+      input.value = selected ? display : "";
+    }
+
+    input.addEventListener("input", function () {
+      dirty = true;
+      if (!cfg.allowCustom) { /* wait for a choice */ }
+      else { selected = null; }
+      open();
+    });
+
+    input.addEventListener("click", function () {
+      if (isOpen) { close(); return; }
+      if (!cfg.readonly) input.select();
+      open();
+    });
+
+    chev.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    chev.addEventListener("click", function () {
+      if (isOpen) { close(); return; }
+      input.focus();
+      if (!cfg.readonly) input.select();
+      open();
+    });
+
+    input.addEventListener("keydown", function (e) {
+      var key = e.key;
+      if (key === "ArrowDown" || key === "ArrowUp") {
+        e.preventDefault();
+        if (!isOpen) { open(); return; }
+        var n = filtered.length;
+        if (!n) return;
+        var next = key === "ArrowDown" ? (active + 1) % n : (active <= 0 ? n - 1 : active - 1);
+        setActive(next, false);
+      } else if (key === "Enter") {
+        if (isOpen && active > -1 && filtered[active]) {
+          e.preventDefault();
+          choose(filtered[active]);
+        } else if (isOpen) {
+          close();
+        }
+      } else if (key === " " && cfg.readonly) {
+        e.preventDefault();
+        isOpen ? close() : open();
+      } else if (key === "Escape") {
+        if (isOpen) { e.preventDefault(); close(); }
+      } else if (key === "Tab") {
+        if (isOpen && active > -1 && filtered[active] && dirty) choose(filtered[active]);
+        else close();
+      }
+    });
+
+    root.addEventListener("focusout", function (e) {
+      if (root.contains(e.relatedTarget)) return;
+      commit();
+      close();
+    });
+
+    return {
+      input: input,
+      commit: commit,
+      get value() { return selected ? selected.value : null; },
+      get label() { return selected ? selected.label : ""; },
+      choose: choose,
+      clear: function () { selected = null; display = ""; input.value = ""; close(); }
+    };
+  }
+
+  /* ---------------------------------------------------------------
+     State + elements
+  --------------------------------------------------------------- */
+
+  var state = { country: null, countryName: "", city: "", service: "", notes: "", name: "", email: "" };
+  var cityFor = null;      // country code the current city list belongs to
+  var step = 0;
+  var LAST_FIELD_STEP = 3;
+
+  var form = $("#form");
+  var steps = $$(".step", form);
+  var flow = $("#flow");
+  var doneView = $("#done");
+  var errorEl = $("#error");
+  var proceed = $("#proceed");
+
+  var countryCombo = Combo($("#country-field"), {
+    options: COUNTRIES
+  });
+
+  var cityCombo = Combo($("#city-field"), {
+    allowCustom: true,
+    options: function () {
+      var list = CITIES[state.country] || [];
+      return list.map(function (c) { return { value: c, label: c }; });
+    }
+  });
+
+  var otherField = $("#other-field");
+  var otherInput = $("#service-other");
+
+  function toggleOther(show, focus) {
+    otherField.hidden = !show;
+    if (show && focus) otherInput.focus();
+    if (!show) otherInput.value = "";
+  }
+
+  var serviceCombo = Combo($("#service-field"), {
+    readonly: true,
+    options: SERVICES,
+    onChange: function (o) { toggleOther(o.value === "Other", true); }
+  });
+
+  /* ---------------------------------------------------------------
+     Country detection
+  --------------------------------------------------------------- */
+
+  function findCountry(code) {
+    code = (code || "").toUpperCase();
+    return COUNTRIES.find(function (c) { return c.value === code; }) || null;
+  }
+
+  function detectCountryCode() {
+    var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 3500); });
+    var lookup = fetch("https://ipapi.co/json/")
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return j && j.country_code ? j.country_code : null; })
+      .catch(function () { return null; });
+
+    return Promise.race([lookup, timeout]).then(function (code) {
+      if (code) return code;
+      try {
+        var region = new Intl.Locale(navigator.language).region;
+        if (region) return region;
+      } catch (e) {}
+      return null;
+    });
+  }
+
+  detectCountryCode().then(function (code) {
+    var c = findCountry(code);
+    countryCombo.input.placeholder = "Select country";
+    // Don't overwrite a choice the visitor already made
+    if (c && !countryCombo.value) {
+      countryCombo.choose(c, c.label + " · Detected");
+    }
+  });
+
+  /* ---------------------------------------------------------------
+     Step handling
+  --------------------------------------------------------------- */
+
+  function showError(msg) {
+    errorEl.textContent = msg || "";
+    errorEl.hidden = !msg;
+  }
+
+  function prepareCityStep() {
+    if (cityFor !== state.country) {
+      cityCombo.clear();
+      cityFor = state.country;
+    }
+    var first = (CITIES[state.country] || [])[0];
+    cityCombo.input.placeholder = "City · e.g. " + (first || "your city");
+  }
+
+  function goTo(n, opts) {
+    opts = opts || {};
+    step = n;
+    showError("");
+
+    if (n >= 5 || n === "done") {
+      flow.hidden = true;
+      doneView.hidden = false;
+      doneView.classList.remove("enter");
+      void doneView.offsetWidth;
+      doneView.classList.add("enter");
+      $("#done-title").focus({ preventScroll: true });
+    } else {
+      doneView.hidden = true;
+      flow.hidden = false;
+      if (n === 1) prepareCityStep();
+      steps.forEach(function (s, i) {
+        var show = i === n;
+        s.hidden = !show;
+        s.classList.remove("enter");
+        if (show) { void s.offsetWidth; s.classList.add("enter"); }
+      });
+      if (!opts.silent) {
+        var target = $("input", steps[n]);
+        if (target) target.focus({ preventScroll: true });
+      }
+    }
+
+    if (opts.push) history.pushState({ step: n }, "");
+  }
+
+  function validate() {
+    if (step === 0) {
+      countryCombo.commit();
+      if (!countryCombo.value) return "Choose your country from the list.";
+      state.country = countryCombo.value;
+      state.countryName = countryCombo.label;
+    } else if (step === 1) {
+      cityCombo.commit();
+      if (!cityCombo.value || cityCombo.value.length < 2) return "Enter your city.";
+      state.city = cityCombo.value;
+    } else if (step === 2) {
+      serviceCombo.commit();
+      if (!serviceCombo.value) return "Choose the service you need.";
+      if (serviceCombo.value === "Other") {
+        var other = otherInput.value.trim();
+        if (other.length < 2) return "Tell us which service you need.";
+        state.service = other;
+      } else {
+        state.service = serviceCombo.value;
+      }
+      state.notes = $("#notes").value.trim();
+    } else if (step === 3) {
+      var name = $("#fullname").value.trim();
+      var email = $("#email").value.trim();
+      if (name.length < 2) return "Enter your full name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return "Enter a valid email address.";
+      state.name = name;
+      state.email = email;
+    }
+    return "";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var problem = validate();
+    if (problem) { showError(problem); return; }
+    showError("");
+
+    if (step < LAST_FIELD_STEP) {
+      goTo(step + 1, { push: true });
+    } else {
+      // TODO: send `state` to your server / form service here.
+      goTo("done", { push: true });
+    }
+  });
+
+  $("#done-btn").addEventListener("click", function () {
+    state = { country: state.country, countryName: state.countryName, city: "", service: "", notes: "", name: "", email: "" };
+    cityCombo.clear();
+    serviceCombo.clear();
+    toggleOther(false);
+    $("#notes").value = "";
+    $("#fullname").value = "";
+    $("#email").value = "";
+    cityFor = null;
+    history.pushState({ step: 0 }, "");
+    goTo(0, { silent: true });
+  });
+
+  // Keep the browser Back / Forward buttons working between steps
+  history.replaceState({ step: 0 }, "");
+  window.addEventListener("popstate", function (e) {
+    var s = e.state && typeof e.state.step !== "undefined" ? e.state.step : 0;
+    goTo(s, { silent: false });
+  });
+
+  goTo(0, { silent: true });
+
+  // Clear the error as soon as the visitor edits anything
+  form.addEventListener("input", function () { showError(""); });
+})();
+</script>
+</body>
+</html>
